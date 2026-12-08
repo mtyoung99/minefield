@@ -1,0 +1,9 @@
+<resources>
+    <color name="ic_bg">#2F6B3A</color>
+    <color name="field">#1C4626</color>
+    <style name="Theme.Minefield" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/field</item>
+        <item name="android:colorPrimary">@color/ic_bg</item>
+        <item name="android:colorAccent">#F2CC5B</item>
+    </style>
+</resources>

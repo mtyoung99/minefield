@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="daily" android:enabled="true" android:icon="@drawable/sc_daily"
+        android:shortcutShortLabel="@string/daily" android:shortcutLongLabel="@string/daily_long">
+        <intent android:action="android.intent.action.VIEW" android:data="minefield://daily"
+            android:targetPackage="io.github.mtyoung99.minefield"
+            android:targetClass="io.github.mtyoung99.minefield.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="classic" android:enabled="true" android:icon="@drawable/sc_classic"
+        android:shortcutShortLabel="@string/classic" android:shortcutLongLabel="@string/classic">
+        <intent android:action="android.intent.action.VIEW" android:data="minefield://classic"
+            android:targetPackage="io.github.mtyoung99.minefield"
+            android:targetClass="io.github.mtyoung99.minefield.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="hex" android:enabled="true" android:icon="@drawable/sc_hex"
+        android:shortcutShortLabel="@string/hex" android:shortcutLongLabel="@string/hex">
+        <intent android:action="android.intent.action.VIEW" android:data="minefield://hex"
+            android:targetPackage="io.github.mtyoung99.minefield"
+            android:targetClass="io.github.mtyoung99.minefield.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="wrap" android:enabled="true" android:icon="@drawable/sc_wrap"
+        android:shortcutShortLabel="@string/wrap" android:shortcutLongLabel="@string/wrap">
+        <intent android:action="android.intent.action.VIEW" android:data="minefield://wrap"
+            android:targetPackage="io.github.mtyoung99.minefield"
+            android:targetClass="io.github.mtyoung99.minefield.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="knight" android:enabled="true" android:icon="@drawable/sc_knight"
+        android:shortcutShortLabel="@string/knight" android:shortcutLongLabel="@string/knight_long">
+        <intent android:action="android.intent.action.VIEW" android:data="minefield://knight"
+            android:targetPackage="io.github.mtyoung99.minefield"
+            android:targetClass="io.github.mtyoung99.minefield.MainActivity" />
+    </shortcut>
+</shortcuts>

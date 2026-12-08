@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Minefield</string>
+    <string name="daily">Daily</string>
+    <string name="daily_long">Daily field</string>
+    <string name="classic">Classic</string>
+    <string name="hex">Honeycomb</string>
+    <string name="wrap">Wraparound</string>
+    <string name="knight">Knight</string>
+    <string name="knight_long">Knight\'s Field</string>
+</resources>

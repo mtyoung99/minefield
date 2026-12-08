@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minefield</title>
+<meta name="claude:search" content="Minefield, a mine-clearing logic game for phones with four varieties: Classic square plots, Honeycomb six-sided cells, Wraparound where the edges join up, and Knight's Field where numbers count mines a knight's jump away. Plus a daily board. Easy, Medium, Hard or custom sizes, boards that never need a guess, a coach that explains the next safe move, practice boards, sound, field styles and results tracking.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Outfit';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/outfit-400.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/outfit-500.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/outfit-600.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/outfit-700.woff2) format('woff2')}
+/* VOICE: a calm, tidy puzzle you can pick up for two minutes; plain words, no clutter
+   IDEA: a field of raised turf plots seen from above; digging lifts the turf to show soil and numbers
+   COLOUR+TYPE: field styles (meadow green, slate, sand by the sea, midnight) behind light cards; one warm accent (flag red-orange), gold for coach highlights; Outfit
+   LAYOUT: portrait: header, mines-left and timer, the field (drag to move, pinch or buttons to zoom), coach line, Dig/Flag switch and Hint */
+:root{color-scheme:light;--bg1:#2f6b3a;--bg2:#1c4626;--ink:#f7f3e8;--mute:rgba(247,243,232,.76);--acc:#e0552f;--gold:#f2cc5b;--card:#fffaf0;--cink:#232a24;--cmute:#68716a;--cline:#e7ddc8;--btn:#efe6d2;--sel:#f8e3a1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:radial-gradient(120% 80% at 50% 30%,var(--bg1),var(--bg2));background-attachment:fixed;font:16px/1.4 Outfit,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:8px}
+.scr[hidden]{display:none}
+.iconb{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+h1,h2{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#home{overflow-y:auto;gap:14px}
+#home>*,#stats>*{flex:none} /* never squash the cards or list when large text makes the page scroll */
+.htop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.htop h1{font-size:34px;line-height:1.05;margin:0;letter-spacing:-.4px}
+.hacts{display:flex;gap:8px}
+#hero{display:block;width:100%;height:92px}
+.games{display:grid;gap:10px}
+.gcard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;background:var(--card);color:var(--cink);border-radius:20px;padding:14px 14px 14px 12px;box-shadow:0 10px 24px -16px rgba(0,0,0,.6)}
+.gcard b{font-size:19px;display:block;line-height:1.15}
+.gcard span{font-size:14px;color:var(--cmute);display:block;margin-top:2px}
+.gcard .res{background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:12px;white-space:nowrap}
+.gcard .res.done{background:#2e7d32}
+.gicon{width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none;background:#2f6b3a}
+.gicon img{width:100%;height:100%;display:block}
+.hnote{font-size:13px;color:var(--mute);text-align:center;margin:0}
+
+.gtop{display:flex;align-items:center;gap:8px;flex:none}
+.gt{flex:1;display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.gtop h2{font-size:21px;margin:0;overflow:hidden;text-overflow:ellipsis}
+.gtop .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:18px;height:36px;padding:0 12px 0 9px;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill svg{width:20px;height:20px}
+.pill.lo{color:var(--gold)}
+#field{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.12);touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#field.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,1px)}80%{transform:translate(2px,-1px)}}
+#zoom{display:flex;gap:6px}
+#zoom[hidden]{visibility:hidden}
+#zoom button{width:44px;height:36px;border-radius:18px;background:rgba(0,0,0,.25);display:grid;place-items:center;color:var(--ink)}
+#busy{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--ink);background:rgba(0,0,0,.25);pointer-events:none}
+#busy[hidden]{display:none}
+#flash{position:absolute;left:50%;top:12px;transform:translate(-50%,0) scale(.85);background:var(--card);color:var(--cink);font-weight:600;font-size:15px;padding:6px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 30px -8px rgba(0,0,0,.6);text-align:center;max-width:90%;white-space:normal}
+#flash.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.tip{flex:none;background:var(--card);color:var(--cink);border-radius:14px;padding:9px 12px;font-size:15px;line-height:1.4;text-align:center;box-shadow:0 8px 20px -12px rgba(0,0,0,.6);max-height:40vh;overflow-y:auto}
+.tip[hidden]{display:none}.tip b{color:var(--acc)}
+.tip .tb{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.tip .tb button{height:38px;padding:0 16px;border-radius:19px;background:var(--btn);font-weight:600}
+.tip .tb button.pri{background:var(--acc);color:#fff}
+#bar{display:flex;gap:8px;flex:none}
+.seg{flex:1;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.25);border-radius:18px;padding:4px;gap:4px}
+.seg button{height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:16.5px;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--cink);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.seg button[aria-pressed=true].fl{color:var(--acc)}
+.hintb{flex:none;width:76px;height:58px;border-radius:18px;background:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:13.5px;line-height:1.1;gap:2px}
+.hintb[hidden]{display:none}
+.hintb.on{background:var(--gold);color:#3a2b00}
+
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,15,10,.55);padding:20px;z-index:100}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);color:var(--cink);border-radius:22px;padding:22px 18px 14px;width:min(100%,400px);max-height:100%;overflow-y:auto;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.sheet h2{font-size:26px;line-height:1.1;margin:0 0 4px;text-align:center;white-space:normal}
+.sheet>p{margin:0;color:var(--cmute);text-align:center}
+.lbl{font-size:14px;font-weight:600;margin:16px 0 6px}
+.chipset{display:flex;gap:6px;flex-wrap:wrap}
+.chipset[hidden],.lbl[hidden]{display:none}
+.chipset button{height:42px;padding:0 15px;border-radius:21px;background:var(--btn);font-weight:500;font-size:15px}
+.chipset button[aria-pressed=true]{background:var(--acc);color:#fff}
+.chipset button small{font-size:12.5px;opacity:.85;margin-left:4px}
+.big{width:100%;height:52px;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;font-size:17px;margin-top:16px}
+.ghost{height:44px;width:100%;color:var(--cmute);font-size:15px;margin-top:4px}
+.ghost[hidden]{display:none}
+.wn{font-size:13.5px;color:var(--cmute);text-align:center;margin:10px 0 0;line-height:1.4}.wn:empty{display:none}
+.cust{display:grid;gap:4px;margin-top:6px}
+.cust[hidden]{display:none}
+.cust label{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:8px;font-size:14.5px}
+.cust input{accent-color:var(--acc);height:34px;width:100%}
+.cust output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rules{font-size:15px;color:var(--cink);margin:12px 0 0;padding-left:18px}.rules li{margin:6px 0}
+.demo{display:block;margin:12px auto 0;width:180px;height:150px}
+.res3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.res3 div{background:var(--btn);border-radius:14px;padding:10px 4px;text-align:center}
+.res3 b{display:block;font-size:clamp(15px,5.2vw,21px);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res3 span{font-size:12.5px;color:var(--cmute)}
+.stys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sty{border-radius:14px;background:var(--btn);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid transparent;font-weight:600;font-size:14px}
+.sty[aria-pressed=true]{border-color:var(--acc);background:var(--sel)}
+.sty canvas{width:100%;height:56px;border-radius:10px;display:block}
+.vol{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px}.vol input{flex:1;accent-color:var(--acc);height:32px}
+.mrow{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.lnk2{height:48px;border-radius:14px;background:var(--btn);font-weight:500;font-size:15.5px;margin-top:6px;width:100%}
+.lnk2.warn{color:var(--acc);font-weight:600}
+
+#stats{overflow-y:auto;gap:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;flex:none}
+.tabs button{flex:none;height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.14);font-weight:500;font-size:15px}
+.tabs button.on{background:var(--ink);color:#1b2a22}
+#statsBody{display:flex;flex-direction:column;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);color:var(--cink);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:clamp(19px,5.6vw,26px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span,.tile small{font-size:13px;color:var(--cmute)}
+.ccard{background:var(--card);color:var(--cink);border-radius:18px;padding:16px;overflow-x:auto}
+.ccard h3{font-size:17px;margin:0 0 10px;font-weight:600}
+.ccard .wn{text-align:left;margin-top:8px}
+table.btab{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.btab th{font-size:13px;color:var(--cmute);font-weight:500;text-align:right;padding:4px 4px 8px}
+.btab td{padding:9px 4px;border-top:1px solid var(--cline);text-align:right;white-space:nowrap}
+.btab th:first-child,.btab td:first-child{text-align:left}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--cline)}
+.hist li:first-child{border-top:0}
+.hist div{display:flex;flex-direction:column;gap:1px}
+.hist .rt{text-align:right;align-items:flex-end;flex:none}
+.hist b{font-weight:600;font-variant-numeric:tabular-nums}
+.hist span{font-size:13px;color:var(--cmute)}
+.hist li.q b{color:var(--cmute);font-weight:500}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:9px;margin-left:6px;background:var(--sel);color:var(--cink);vertical-align:1px}
+.more,.lnk{height:44px;width:100%;border-radius:12px;background:var(--btn);color:var(--cink);font-weight:500;margin-top:8px}
+.emptyc{color:var(--cmute);text-align:center;padding:18px 6px;margin:0}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.foot .lnk{margin:0}
+.lnk.warn{color:var(--acc)}
+.sync{font-size:13px;color:var(--mute);text-align:center;margin:0}
+textarea.csv{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--cline);background:var(--card);color:var(--cink);padding:8px}
+.imp{display:flex;flex-direction:column;gap:8px}.imp p{margin:0;font-size:14px;color:var(--mute)}
+.pos{color:#2e7d32}.neg{color:var(--acc)}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="iFlag" viewBox="0 0 24 24"><path d="M6 21V4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 4h11l-3 4.5 3 4.5H7z" fill="currentColor"/></symbol>
+<symbol id="iDig" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6M17.5 6.5 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M9.6 12.2l2.2 2.2c.6.6.6 1.6 0 2.2l-3.4 3.4c-1.3 1.3-4.4 1.6-5.3.7-.9-.9-.6-4 .7-5.3l3.4-3.4c.6-.6 1.6-.6 2.2 0z" fill="currentColor"/></symbol>
+<symbol id="iMine" viewBox="0 0 24 24"><circle cx="12" cy="13" r="6.5" fill="currentColor"/><path d="M12 3.5v3M12 19.5v1.5M3.5 13h2M18.5 13h2M6 7l1.6 1.6M16.4 8.6 18 7M6 19l1.6-1.6M16.4 17.4 18 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.8" cy="10.8" r="1.6" fill="#fff" opacity=".7"/></symbol>
+<symbol id="iClock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="iBulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<section class="scr" id="home">
+<div class="htop"><h1>Minefield</h1><div class="hacts">
+<button class="iconb" id="hStats" aria-label="Your results"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 16v-5"/><path d="M11 16V6"/><path d="M16 16v-8"/><path d="M21 16v-3"/></svg></button>
+<button class="iconb" id="hStyle" aria-label="Style and sound"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 9.7C22 5.9 17.5 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15.5" cy="7" r="1.2" fill="currentColor"/></svg></button>
+</div></div>
+<canvas id="hero" aria-hidden="true"></canvas>
+<div class="games" id="games"></div>
+<p class="hnote">Dig every safe plot. Games save as you go.</p>
+</section>
+
+<section class="scr" id="game" hidden>
+<div class="gtop"><button class="iconb" id="gHome" aria-label="Back to games"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+<div class="gt"><h2 id="gTitle">Classic</h2><span class="sub" id="gSub"></span></div>
+<button class="iconb" id="gSnd" aria-label="Mute sound"></button>
+<button class="iconb" id="gMenu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></button></div>
+<div class="hud"><span class="pill" id="mLeft" aria-label="Mines left"><svg><use href="#iMine"/></svg><span id="mLeftN">0</span></span><span id="zoom"><button id="zOut" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zIn" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span><span class="pill" id="clock" aria-label="Time"><svg><use href="#iClock"/></svg><span id="clockN">0:00</span></span></div>
+<div id="field"><canvas id="cv" aria-label="Minefield"></canvas>
+<div id="busy" hidden>Laying a fair field…</div>
+<div id="flash"></div></div>
+<div class="tip" id="tip" hidden aria-live="polite"></div>
+<div id="bar"><div class="seg" role="group" aria-label="Tap to"><button id="mDig" aria-pressed="true"><svg class="i"><use href="#iDig"/></svg>Dig</button><button id="mFlag" class="fl" aria-pressed="false"><svg class="i"><use href="#iFlag"/></svg>Flag</button></div>
+<button class="hintb" id="hint"><svg class="i"><use href="#iBulb"/></svg>Hint</button></div>
+</section>
+
+<div class="modal" id="setup" hidden><div class="sheet" role="dialog" aria-labelledby="suTitle">
+<h2 id="suTitle">Classic</h2><p id="suSub"></p>
+<div class="lbl">Size</div><div class="chipset" id="suSize"></div>
+<div class="cust" id="suCust" hidden>
+<label>Width<input type="range" id="cW" min="5" max="30"><output id="cWo"></output></label>
+<label>Height<input type="range" id="cH" min="5" max="40"><output id="cHo"></output></label>
+<label>Mines<input type="range" id="cM" min="1" max="100"><output id="cMo"></output></label>
+</div>
+<div class="lbl">Guessing</div><div class="chipset" id="suNg"></div>
+<p class="wn" id="suWn"></p>
+<button class="big" id="suStart">New field</button>
+<button class="ghost" id="suResume">Resume saved game</button>
+<button class="ghost" id="suTut">Practice field: learn to play</button>
+<button class="ghost" id="suRules">How it works</button>
+<button class="ghost" id="suCancel">Cancel</button>
+</div></div>
+<div class="modal" id="menu" hidden><div class="sheet" role="dialog" aria-label="Menu">
+<h2>Menu</h2>
+<div class="lbl">Hint button</div><div class="chipset" id="mCoach"></div>
+<div class="lbl">Tap a number to dig around it</div><div class="chipset" id="mChord"></div>
+<div class="lbl">Vibrate</div><div class="chipset" id="mVib"></div>
+<div class="mrow">
+<button class="lnk2" id="mNew">New field</button>
+<button class="lnk2" id="mReplay">Start this field over</button>
+<button class="lnk2" id="mRules">How it works</button>
+<button class="lnk2" id="mTut">Practice field</button>
+<button class="lnk2 warn" id="mLeave">Back to all games</button>
+</div>
+<button class="big" id="mClose">Back to the field</button>
+</div></div>
+<div class="modal" id="help" hidden><div class="sheet" role="dialog" aria-labelledby="hlTitle">
+<h2 id="hlTitle">How it works</h2>
+<div id="hlBody"></div>
+<button class="big" id="hlClose">Got it</button>
+</div></div>
+<div class="modal" id="endM" hidden><div class="sheet" role="dialog" aria-labelledby="endT">
+<h2 id="endT">Field cleared!</h2><p id="endSub"></p>
+<div class="res3" id="endRes"></div>
+<p class="wn" id="endNote"></p>
+<button class="big" id="endGo">New field</button>
+<button class="ghost" id="endBack">Take back that dig</button>
+<button class="ghost" id="endSee">Look at the field</button>
+<button class="ghost" id="endAlt">See your results</button>
+<button class="ghost" id="endHome">All games</button>
+</div></div>
+<div class="modal" id="style" hidden><div class="sheet" role="dialog" aria-label="Style and sound">
+<h2>Style and sound</h2><p>Applies to every game.</p>
+<div class="lbl">Field</div><div class="stys" id="themes"></div>
+<div class="lbl">Numbers</div><div class="chipset" id="numSet"></div>
+<div class="lbl">Sound effects</div><div class="chipset" id="sfxSet"></div>
+<div class="lbl">Background music</div><div class="chipset" id="musSet"></div>
+<div class="vol"><span>Music volume</span><input type="range" id="musVol" min="0" max="1" step="0.05" aria-label="Music volume"></div>
+<button class="big" id="styDone">Done</button>
+</div></div>
+
+<section class="scr" id="stats" hidden role="dialog" aria-label="Your results">
+<div class="htop"><h1 style="font-size:30px">Your results</h1><button class="iconb" id="closeStats" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+<div class="tabs" id="tabs"></div>
+<div id="statsBody"></div>
+<div class="foot"><button class="lnk" id="copyBtn">Copy CSV</button><button class="lnk" id="impBtn">Import</button><button class="lnk warn" id="resetBtn">Clear</button></div>
+<div id="csvBox"></div>
+<p class="sync" id="sync">Results are saved on this device.</p>
+</section>
+
+<script src="js/board.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/app.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname!=="appassets.androidplatform.net"&&!window.claude)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}))</script>
+</body></html>

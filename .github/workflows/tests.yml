@@ -1,0 +1,19 @@
+# Checks the solver against brute force and that every "no guessing" field really can be cleared by logic.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['js/**', 'test/**', '.github/workflows/tests.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node test/board.test.js
+      - run: node test/coach.test.js

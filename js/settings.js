@@ -9,7 +9,7 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==
 const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 /* ---------- options ---------- */
-let OPT=Object.assign({theme:'meadow',nums:'color'},store.get('mf-style-v1',{}));
+let OPT=Object.assign({theme:'meadow',nums:'color',bg:'',bgmove:true},store.get('mf-style-v1',{}));
 let SO=Object.assign({sfx:true,music:true,vol:.4,mute:false},store.get('mf-sound-v1',{}));
 let PLAY=Object.assign({coach:true,chord:true,vib:true,ng:true,size:{},cust:{},zoom:{}},store.get('mf-play-v1',{}));
 const saveOPT=()=>store.set('mf-style-v1',OPT),saveSO=()=>store.set('mf-sound-v1',SO),savePLAY=()=>store.set('mf-play-v1',PLAY);

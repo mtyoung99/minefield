@@ -405,12 +405,16 @@ $('hlClose').addEventListener('click',()=>{$('help').hidden=true});
 
 /* ---------- style and sound ---------- */
 function applyTheme(){const T=THEMES[OPT.theme]||THEMES.meadow;document.documentElement.style.setProperty('--bg1',T.bg[0]);document.documentElement.style.setProperty('--bg2',T.bg[1]);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg[0]}
+  // a chosen background (the same set as Solitaire's tables) sits behind every screen
+  const edge=BACKDROP.set(OPT.bg,OPT.bgmove,OPT.theme==='night'),c=edge||T.bg[0];
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;BACKDROP.bars(c)}
 function setSnd(){$('gSnd').innerHTML=SO.mute?'<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';$('gSnd').setAttribute('aria-label',SO.mute?'Turn sound on':'Mute sound')}
 $('gSnd').addEventListener('click',()=>{SO.mute=!SO.mute;saveSO();setSnd();SND.init();SND.music()});
 function drawStyle(){
   $('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button class="sty" data-t="${k}" aria-pressed="${OPT.theme===k}"><canvas data-t="${k}" style="background:linear-gradient(${t.bg[0]},${t.bg[1]})"></canvas>${t.name}</button>`).join('');
   requestAnimationFrame(()=>document.querySelectorAll('#themes canvas').forEach(c=>drawMini(c,'classic',c.dataset.t,{W:6,H:2,mines:[0,11],open:[2,3,4,8,9,10],flags:[0],s:26})));
+  BACKDROP.picker($('bgSet'),{value:OPT.bg,move:OPT.bgmove,night:OPT.theme==='night',orig:{name:'Original',bg:'radial-gradient(120% 80% at 50% 30%,var(--bg1),var(--bg2))'},accent:'var(--acc)',
+    onChange:(v,mv)=>{OPT.bg=v;OPT.bgmove=mv;restyle()}});
   $('numSet').innerHTML=[['color','Colors'],['bold','One color']].map(([v,n])=>`<button data-n="${v}" aria-pressed="${OPT.nums===v}">${n}</button>`).join('');
   $('sfxSet').innerHTML=[['1','On'],['0','Off']].map(([v,n])=>`<button data-sfx="${v}" aria-pressed="${(SO.sfx!==false)===(v==='1')}">${n}</button>`).join('');
   $('musSet').innerHTML=[['1','On'],['0','Off']].map(([v,n])=>`<button data-mus="${v}" aria-pressed="${(SO.music!==false)===(v==='1')}">${n}</button>`).join('');
